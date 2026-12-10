@@ -140,7 +140,7 @@
     .filter-title { align-self: center; display: inline-flex; align-items: center; gap: 8px; margin-right: 3px; color: var(--pine); font-size: 12px; font-weight: 750; white-space: nowrap; }
     .field-compact { display: grid; gap: 5px; min-width: 112px; }
     .field-compact label { color: var(--muted); font-size: 11px; font-weight: 650; }
-    .field-compact input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #deded4; border-radius: 10px; color: var(--ink); background: #fff; font-size: 13px; }
+    .field-compact input, .field-compact select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #deded4; border-radius: 10px; color: var(--ink); background: #fff; font-size: 13px; }
     .field-compact input[aria-invalid="true"] { border-color: var(--danger); }
     .clear-filters { align-self: center; margin-left: auto; padding: 8px 0; border: 0; color: var(--red); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
     .clear-filters:hover { color: var(--red-deep); text-decoration: underline; }
@@ -160,6 +160,7 @@
     .gift-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: #829186; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.9), transparent 58%); }
     .gift-placeholder svg { width: 76px; height: 76px; opacity: .9; }
     .gift-ribbon { position: absolute; top: 13px; left: 13px; padding: 5px 9px; border-radius: 30px; color: #6c572f; background: rgba(255,250,235,.92); font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .gift-category { display: inline-flex; align-items: center; width: fit-content; margin: 0 0 8px; padding: 5px 9px; border: 1px solid #e5dfce; border-radius: 30px; color: #536b5c; background: #f1f4ee; font-size: 10px; font-weight: 750; }
     .delete-gift {
       position: absolute; top: 11px; right: 11px; display: grid; place-items: center;
       width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.85); border-radius: 50%;
@@ -198,6 +199,8 @@
       color: var(--ink); background: #fff; font-size: 13px; transition: border-color .15s, box-shadow .15s;
     }
     .form-field input::placeholder { color: #a6aaa2; }
+    .form-field select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #deded4; border-radius: 11px; color: var(--ink); background: #fff; font-size: 13px; }
+    .form-field select:focus { border-color: #8caa98; box-shadow: 0 0 0 3px rgba(23,60,49,.08); outline: 0; }
     .form-field input:focus { border-color: #8caa98; box-shadow: 0 0 0 3px rgba(23,60,49,.08); outline: 0; }
     .form-field small { color: #92988f; font-size: 10px; line-height: 1.45; }
     .image-help { margin-bottom: 9px; }
@@ -290,7 +293,10 @@
       .print-title span { color: #e4c98d; font-style: italic; }
       .print-subtitle { max-width: 470px; margin: 9px 0 0; color: rgba(255,255,255,.82); font-size: 10px; }
       .print-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.2); color: #f0e6ce; font-size: 9px; }
-      .print-gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 17px; }
+      .print-category-group { margin-top: 20px; break-inside: auto; page-break-inside: auto; }
+      .print-category-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 0 0 7px; border-bottom: 2px solid #c7a15b; color: #173c31; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 400; break-after: avoid; page-break-after: avoid; }
+      .print-category-title::before { content: "✧"; color: #9d343b; font-size: 15px; }
+      .print-gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .print-gift-card {
         display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 11px; align-items: center;
         min-width: 0; padding: 9px; border: 1px solid #e6e0d3; border-left: 3px solid #9d343b;
@@ -380,6 +386,14 @@
             <label for="max-price">Precio máximo (€)</label>
             <input id="max-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sin máximo">
           </div>
+          <div class="field-compact">
+            <label for="category-filter">Categoría</label>
+            <select id="category-filter">
+              <option value="">Todas las categorías</option>
+              <option>Tecnología</option><option>Ropa y accesorios</option><option>Hogar</option>
+              <option>Deporte y ocio</option><option>Libros y cultura</option><option>Experiencias</option><option>Otros</option>
+            </select>
+          </div>
           <button class="clear-filters" id="clear-filters" type="button">Limpiar filtros</button>
           <p class="filter-message" id="filter-message" role="alert"></p>
         </section>
@@ -407,6 +421,18 @@
             <label for="product-name">Nombre del regalo</label>
             <input id="product-name" name="productName" type="text" maxlength="120" placeholder="Se intentará completar automáticamente">
             <small>Escribe un nombre o deja que se use el título de la página.</small>
+          </div>
+          <div class="form-field">
+            <label for="product-category">Categoría del regalo</label>
+            <select id="product-category" name="productCategory">
+              <option value="Otros">Otros</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Ropa y accesorios">Ropa y accesorios</option>
+              <option value="Hogar">Hogar</option>
+              <option value="Deporte y ocio">Deporte y ocio</option>
+              <option value="Libros y cultura">Libros y cultura</option>
+              <option value="Experiencias">Experiencias</option>
+            </select>
           </div>
           <div class="two-fields">
             <div class="form-field">
@@ -458,6 +484,7 @@
         form: document.getElementById("gift-form"),
         productUrl: document.getElementById("product-url"),
         productName: document.getElementById("product-name"),
+        productCategory: document.getElementById("product-category"),
         productPrice: document.getElementById("product-price"),
         productImage: document.getElementById("product-image"),
         submit: document.getElementById("submit-button"),
@@ -466,6 +493,7 @@
         count: document.getElementById("gift-count"),
         minPrice: document.getElementById("min-price"),
         maxPrice: document.getElementById("max-price"),
+        categoryFilter: document.getElementById("category-filter"),
         filterMessage: document.getElementById("filter-message"),
         clearFilters: document.getElementById("clear-filters"),
         exportPdf: document.getElementById("export-pdf"),
@@ -492,6 +520,7 @@
           return stored.map((item) => ({
             id: String(item.id || createId()),
             name: String(item.name || "Regalo sin nombre").slice(0, 120),
+            category: String(item.category || "Otros"),
             price: Number(item.price),
             url: safeHttpUrl(item.url),
             image: safeHttpUrl(item.image || "")
@@ -633,6 +662,10 @@
 
         const body = document.createElement("div");
         body.className = "gift-body";
+        const category = document.createElement("span");
+        category.className = "gift-category";
+        category.textContent = gift.category || "Otros";
+
         const name = document.createElement("h3");
         name.className = "gift-name";
         name.textContent = gift.name;
@@ -652,7 +685,7 @@
         link.insertAdjacentHTML("beforeend", '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>');
 
         bottom.append(price, link);
-        body.append(name, bottom);
+        body.append(category, name, bottom);
         article.append(imageWrap, body);
         return article;
       }
@@ -703,11 +736,32 @@
         meta.append(count, date);
         header.append(eyebrow, title, subtitle, meta);
 
-        const grid = document.createElement("div");
-        grid.className = "print-gift-grid";
         const printableImages = [];
-
+        const categoryOrder = ["Tecnología", "Ropa y accesorios", "Hogar", "Deporte y ocio", "Libros y cultura", "Experiencias", "Otros"];
+        const groupedGifts = new Map();
         gifts.forEach((gift) => {
+          const category = gift.category || "Otros";
+          if (!groupedGifts.has(category)) groupedGifts.set(category, []);
+          groupedGifts.get(category).push(gift);
+        });
+        const orderedCategories = [...groupedGifts.keys()].sort((a, b) => {
+          const indexA = categoryOrder.indexOf(a);
+          const indexB = categoryOrder.indexOf(b);
+          if (indexA === -1 && indexB === -1) return a.localeCompare(b, "es");
+          if (indexA === -1) return 1;
+          if (indexB === -1) return -1;
+          return indexA - indexB;
+        });
+
+        orderedCategories.forEach((categoryName) => {
+          const group = document.createElement("section");
+          group.className = "print-category-group";
+          const categoryTitle = document.createElement("h2");
+          categoryTitle.className = "print-category-title";
+          categoryTitle.textContent = categoryName;
+          const grid = document.createElement("div");
+          grid.className = "print-gift-grid";
+          groupedGifts.get(categoryName).forEach((gift) => {
           const card = document.createElement("article");
           card.className = "print-gift-card";
           const imageWrap = document.createElement("div");
@@ -745,6 +799,9 @@
           details.append(name, price, link);
           card.append(imageWrap, details);
           grid.appendChild(card);
+          });
+          group.append(categoryTitle, grid);
+          root.appendChild(group);
         });
 
         const footer = document.createElement("footer");
@@ -753,7 +810,8 @@
         const ornament = document.createElement("span");
         ornament.textContent = "✧ ❄ ✧";
         footer.appendChild(ornament);
-        root.append(header, grid, footer);
+        root.prepend(header);
+        root.appendChild(footer);
         return printableImages;
       }
 
@@ -810,7 +868,12 @@
           return null;
         }
         elements.filterMessage.textContent = "";
-        return gifts.filter((gift) => (min === null || gift.price >= min) && (max === null || gift.price <= max));
+        const selectedCategory = elements.categoryFilter.value;
+        return gifts.filter((gift) =>
+          (min === null || gift.price >= min) &&
+          (max === null || gift.price <= max) &&
+          (!selectedCategory || (gift.category || "Otros") === selectedCategory)
+        );
       }
 
       function render() {
@@ -821,8 +884,8 @@
 
         if (filtered === null) return;
         if (filtered.length === 0) {
-          const hasActiveFilter = elements.minPrice.value.trim() !== "" || elements.maxPrice.value.trim() !== "";
-          elements.grid.appendChild(createEmptyState(hasActiveFilter && gifts.length ? "No hay regalos dentro de este rango de precios." : "Todavía no hay regalos en la lista."));
+          const hasActiveFilter = elements.minPrice.value.trim() !== "" || elements.maxPrice.value.trim() !== "" || elements.categoryFilter.value !== "";
+          elements.grid.appendChild(createEmptyState(hasActiveFilter && gifts.length ? "No hay regalos que coincidan con los filtros seleccionados." : "Todavía no hay regalos en la lista."));
           return;
         }
         filtered.forEach((gift) => elements.grid.appendChild(createGiftCard(gift)));
@@ -878,6 +941,7 @@
         const gift = {
           id: createId(),
           name,
+          category: elements.productCategory.value || "Otros",
           price: Math.round(price * 100) / 100,
           url: productUrl,
           image: manualImage || metadata.image || ""
@@ -902,9 +966,11 @@
 
       elements.minPrice.addEventListener("input", render);
       elements.maxPrice.addEventListener("input", render);
+      elements.categoryFilter.addEventListener("change", render);
       elements.clearFilters.addEventListener("click", () => {
         elements.minPrice.value = "";
         elements.maxPrice.value = "";
+        elements.categoryFilter.value = "";
         render();
         elements.minPrice.focus();
       });
